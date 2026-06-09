@@ -1,0 +1,7 @@
+{
+  "name": "countis-mobile",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

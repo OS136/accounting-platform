@@ -1,0 +1,11 @@
+<a
+  [routerLink]="route"
+  class="inline-flex items-center px-3 py-2 text-sm font-medium transition-all duration-200 border-b-2"
+  [class.text-brand-600]="isActive"
+  [class.border-brand-600]="isActive"
+  [class.font-semibold]="isActive"
+  [class.text-slate-500]="!isActive"
+  [class.border-transparent]="!isActive"
+>
+  <span>{{ title }}</span>
+</a>

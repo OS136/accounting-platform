@@ -1,0 +1,326 @@
+<div class="p-6">
+  <div class="mb-6">
+    <p class="text-sm text-slate-500">Hantera dina kostnader och utgifter</p>
+  </div>
+
+  <!-- Filter section -->
+  <div class="bg-white rounded-lg shadow p-6 mb-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+      <div class="flex flex-col gap-1">
+        <label for="filterExpenseName" class="text-sm font-medium text-gray-700">Kostnadsnamn</label>
+        <input
+          id="filterExpenseName"
+          type="text"
+          pInputText
+          [(ngModel)]="filterValues.expenseName"
+          placeholder="Sök kostnadsnamn"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="filterExpenseNumber" class="text-sm font-medium text-gray-700">Referensnummer</label>
+        <input
+          id="filterExpenseNumber"
+          type="text"
+          pInputText
+          [(ngModel)]="filterValues.expenseNumber"
+          placeholder="Sök referensnummer"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="filterSupplierName" class="text-sm font-medium text-gray-700">Leverantör</label>
+        <input
+          id="filterSupplierName"
+          type="text"
+          pInputText
+          [(ngModel)]="filterValues.supplierName"
+          placeholder="Sök leverantör"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="filterCategory" class="text-sm font-medium text-gray-700">Kategori</label>
+        <p-select
+          inputId="filterCategory"
+          [options]="productCategoryOptions()"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Välj kategori"
+          [(ngModel)]="filterValues.productCategoryId"
+        ></p-select>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="filterFromDate" class="text-sm font-medium text-gray-700">Från datum</label>
+        <p-datepicker
+          inputId="filterFromDate"
+          [showIcon]="true"
+          [(ngModel)]="filterValues.fromDate"
+          placeholder="Från"
+        ></p-datepicker>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="filterToDate" class="text-sm font-medium text-gray-700">Till datum</label>
+        <p-datepicker
+          inputId="filterToDate"
+          [showIcon]="true"
+          [(ngModel)]="filterValues.toDate"
+          placeholder="Till"
+        ></p-datepicker>
+      </div>
+    </div>
+
+    <div class="flex gap-2">
+      <p-button
+        label="Sök"
+        icon="pi pi-search"
+        [loading]="isLoading()"
+        (onClick)="onFilterClick(filterValues)"
+      ></p-button>
+      <p-button
+        label="Återställ"
+        icon="pi pi-times"
+        severity="secondary"
+        (onClick)="onFilterReset()"
+      ></p-button>
+    </div>
+  </div>
+
+  <!-- Table section -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <p class="mb-2 text-sm text-red-600" role="alert" aria-live="polite">{{ errorMessage }}</p>
+
+    <div class="flex items-center justify-between mb-4">
+      <p class="text-sm text-gray-500">Antal träffar: {{ expenses.length }}</p>
+      <p-button
+        label="Ny kostnad"
+        icon="pi pi-plus"
+        (onClick)="openCreateExpenseModal()"
+        aria-haspopup="dialog"
+      ></p-button>
+    </div>
+
+    <div class="rounded-lg overflow-hidden border border-gray-200">
+      <p-table [value]="expenses" [tableStyle]="{ 'min-width': '50rem' }">
+        <ng-template #header>
+          <tr>
+            <th pSortableColumn="expenseName" style="width: 18%">
+              <p-sortIcon field="expenseName"></p-sortIcon>
+              Kostnadsnamn
+            </th>
+            <th pSortableColumn="expenseNumber" style="width: 15%">
+              <p-sortIcon field="expenseNumber"></p-sortIcon>
+              Referensnummer
+            </th>
+            <th pSortableColumn="supplierName" style="width: 18%">
+              <p-sortIcon field="supplierName"></p-sortIcon>
+              Leverantör
+            </th>
+            <th pSortableColumn="expenseDate" style="width: 15%">
+              <p-sortIcon field="expenseDate"></p-sortIcon>
+              Datum
+            </th>
+            <th pSortableColumn="type" style="width: 15%">
+              <p-sortIcon field="type"></p-sortIcon>
+              Kategori
+            </th>
+            <th pSortableColumn="price" style="width: 15%">
+              <p-sortIcon field="price"></p-sortIcon>
+              Belopp
+            </th>
+            <th style="width: 4%"></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-expense>
+          <tr>
+            <td>{{ expense.expenseName }}</td>
+            <td>{{ expense.expenseNumber }}</td>
+            <td>{{ expense.supplierName }}</td>
+            <td>{{ expense.expenseDate }}</td>
+            <td><p-tag [value]="expense.type" [severity]="getCategoryTag(expense.type)" /></td>
+            <td>{{ expense.price | currency: 'SEK' : 'symbol' : '1.0-0' : 'sv-SE' }}</td>
+            <td>
+              @if (expense.attachmentPath) {
+                <a
+                  [href]="'http://localhost:3000' + expense.attachmentPath"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Öppna bilaga"
+                >
+                  <i
+                    class="fa-regular fa-file text-gray-600 hover:text-blue-600 text-lg cursor-pointer"
+                  ></i>
+                </a>
+              }
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #footer>
+          <tr class="font-semibold border-t-2 border-gray-300">
+            <td colspan="5" class="text-right pr-4">Totalt</td>
+            <td>{{ totalPrice | currency: 'SEK' : 'symbol' : '1.0-0' : 'sv-SE' }}</td>
+            <td></td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+
+<!-- Create Expense Modal -->
+<countis-modal
+  headerTitle="Skapa kostnad"
+  confirmLabel="Spara"
+  cancelLabel="Avbryt"
+  [visible]="isCreateExpenseModalVisible()"
+  [confirmDisabled]="isCreateExpenseSaveDisabled"
+  (visibleChange)="isCreateExpenseModalVisible.set($event)"
+  (confirm)="onSaveCreateExpense()"
+  (cancel)="onCancelCreateExpense()"
+>
+  <form [formGroup]="createExpenseForm" class="space-y-6">
+    <div formGroupName="expense" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label for="ceExpenseName">Kostnadsnamn</label>
+        <input id="ceExpenseName" type="text" pInputText formControlName="expenseName" />
+        @if (hasCreateExpenseError('expense.expenseName', 'required')) {
+          <small class="text-red-600" role="alert">Kostnadsnamn är obligatoriskt.</small>
+        }
+        @if (hasCreateExpenseError('expense.expenseName', 'minlength')) {
+          <small class="text-red-600" role="alert">Minst 2 tecken krävs.</small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="ceExpenseNumber">Referensnummer</label>
+        <input id="ceExpenseNumber" type="text" pInputText formControlName="expenseNumber" />
+        @if (hasCreateExpenseError('expense.expenseNumber', 'required')) {
+          <small class="text-red-600" role="alert">Referensnummer är obligatoriskt.</small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2 md:col-span-2">
+        <label for="ceSupplierName">Leverantör</label>
+        <input id="ceSupplierName" type="text" pInputText formControlName="supplierName" />
+        @if (hasCreateExpenseError('expense.supplierName', 'required')) {
+          <small class="text-red-600" role="alert">Leverantör är obligatoriskt.</small>
+        }
+        @if (hasCreateExpenseError('expense.supplierName', 'minlength')) {
+          <small class="text-red-600" role="alert">Minst 2 tecken krävs.</small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="ceCategory">Kategori</label>
+        <p-select
+          inputId="ceCategory"
+          [options]="productCategoryOptions()"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Välj kategori"
+          formControlName="category"
+        ></p-select>
+        @if (hasCreateExpenseError('expense.category', 'required')) {
+          <small class="text-red-600" role="alert">Kategori är obligatorisk.</small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="cePrice">Belopp</label>
+        <p-inputNumber
+          inputId="cePrice"
+          mode="currency"
+          currency="SEK"
+          locale="sv-SE"
+          formControlName="price"
+        ></p-inputNumber>
+        @if (hasCreateExpenseError('expense.price', 'required')) {
+          <small class="text-red-600" role="alert">Belopp är obligatoriskt.</small>
+        }
+        @if (hasCreateExpenseError('expense.price', 'min')) {
+          <small class="text-red-600" role="alert">Belopp måste vara större än 0.</small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="ceVat">Ingående moms %</label>
+        <p-select
+          inputId="ceVat"
+          [options]="vatOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Välj moms"
+          formControlName="incomingVat"
+        ></p-select>
+        @if (hasCreateExpenseError('expense.incomingVat', 'required')) {
+          <small class="text-red-600" role="alert">Moms är obligatorisk.</small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="ceExpenseDate">Kostnadsdatum</label>
+        <p-datepicker inputId="ceExpenseDate" [showIcon]="true" formControlName="expenseDate">
+        </p-datepicker>
+        @if (hasCreateExpenseError('expense.expenseDate', 'required')) {
+          <small class="text-red-600" role="alert">Kostnadsdatum är obligatoriskt.</small>
+        }
+      </div>
+    </div>
+
+    <div formGroupName="attachments" class="space-y-3">
+      <input
+        #expenseFileInput
+        type="file"
+        class="hidden"
+        multiple
+        aria-hidden="true"
+        (change)="onAttachmentInputChange($event)"
+      />
+
+      <p-button
+        label="Ladda upp fil"
+        severity="secondary"
+        (onClick)="expenseFileInput.click()"
+      ></p-button>
+
+      <div class="border border-gray-200 rounded-md overflow-hidden">
+        <div
+          class="grid grid-cols-[1fr_auto_auto] gap-3 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-700"
+        >
+          <span class="text-left w-12">Filnamn</span>
+          <span class="text-left w-12">Storlek</span>
+          @if (selectedAttachmentFiles && selectedAttachmentFiles.length > 0) {
+            <span class="text-left w-12">Åtgärder</span>
+          }
+        </div>
+
+        @for (file of selectedAttachmentFiles; track file.name + '-' + $index; let i = $index) {
+          <div
+            class="grid grid-cols-[1fr_auto_auto] items-center gap-3 px-4 py-2 border-t border-gray-100"
+          >
+            <span class="truncate">{{ file.name }}</span>
+            <span class="text-left text-sm text-gray-600 w-12 text-nowrap">{{
+              formatFileSize(file.size)
+            }}</span>
+            <button
+              type="button"
+              class="text-right text-sm text-red-600 hover:text-red-700 w-12"
+              [attr.aria-label]="'Ta bort ' + file.name"
+              (click)="removeAttachment(i)"
+            >
+              Ta bort
+            </button>
+          </div>
+        } @empty {
+          <div class="px-4 py-3 text-sm text-gray-500">Inga filer valda</div>
+        }
+      </div>
+    </div>
+
+    @if (errorMessage) {
+      <p class="text-sm text-red-600" role="alert">{{ errorMessage }}</p>
+    }
+  </form>
+</countis-modal>

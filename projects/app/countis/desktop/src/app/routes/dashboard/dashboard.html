@@ -1,0 +1,20 @@
+<div class="p-6">
+  <div class="mb-6">
+    <p class="text-sm text-slate-500">Översikt över din ekonomi</p>
+  </div>
+
+  <app-widgets-wrapper>
+    <app-revenue-widget></app-revenue-widget>
+    <app-expenses-widget></app-expenses-widget>
+    <app-balance-widget></app-balance-widget>
+    @for (widget of widgets(); track widget.title) {
+      <app-widget
+        [title]="widget.title"
+        [description]="widget.description"
+        [icon]="widget.icon"
+      ></app-widget>
+    } @empty {
+      <p class="text-slate-400 text-sm col-span-3 text-center py-8">Det var tomt här..</p>
+    }
+  </app-widgets-wrapper>
+</div>

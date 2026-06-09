@@ -1,0 +1,45 @@
+<div class="bg-gray-900 rounded-xl shadow-sm border border-gray-700 p-6 h-full flex flex-col">
+  @if (loading()) {
+    <div class="flex items-center gap-2 text-gray-500 flex-1">
+      <i class="pi pi-spin pi-spinner"></i>
+      <span class="text-sm">Hämtar balansöversikt...</span>
+    </div>
+  } @else if (error()) {
+    <div class="flex items-center gap-2 text-red-500 flex-1">
+      <i class="pi pi-exclamation-circle"></i>
+      <span class="text-sm">{{ error() }}</span>
+    </div>
+  } @else if (data(); as d) {
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-chart-line text-purple-500 text-xl"></i>
+        <span class="text-sm font-semibold text-gray-400 uppercase tracking-wide">Resultat</span>
+      </div>
+      <span class="text-xs text-gray-500">{{ d.periodLabel }}</span>
+    </div>
+
+    <div class="mb-5">
+      <span [class]="balanceClass()">
+        {{ d.balance | currency: 'SEK' : 'symbol' : '1.0-0' : 'sv-SE' }}
+      </span>
+    </div>
+
+    <div class="space-y-2.5 text-sm border-t border-gray-700 pt-4 mt-auto">
+      <div class="flex items-center justify-between">
+        <span class="text-gray-400">Intäkter hittills i år</span>
+        <span class="font-semibold text-green-400">
+          {{ d.revenueYTD | currency: 'SEK' : 'symbol' : '1.0-0' : 'sv-SE' }}
+        </span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-gray-400">Kostnader hittills i år</span>
+        <span class="font-semibold text-red-400">
+          {{ d.expensesYTD | currency: 'SEK' : 'symbol' : '1.0-0' : 'sv-SE' }}
+        </span>
+      </div>
+    </div>
+  } @else {
+    <div class="text-sm text-gray-500 flex-1">Ingen data tillgänglig.</div>
+  }
+</div>
+

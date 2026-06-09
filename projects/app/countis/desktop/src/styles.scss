@@ -1,0 +1,36 @@
+/* You can add global styles to this file, and also import other style files */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Import PrimeIcons */
+@import 'primeicons/primeicons.css';
+
+/* ─── PrimeNG Lara colour override: green/teal → blue ───────────────────── */
+:root {
+  --p-primary-color: #2563eb !important;
+  --p-primary-hover-color: #1d4ed8 !important;
+  --p-primary-active-color: #1d4ed8 !important;
+  --p-primary-color-text: #ffffff !important;
+  --p-focus-ring-color: #2563eb33 !important;
+  --p-button-primary-background: #2563eb !important;
+  --p-button-primary-hover-background: #1d4ed8 !important;
+  --p-button-primary-border-color: #2563eb !important;
+  --p-button-primary-hover-border-color: #1d4ed8 !important;
+  --p-inputtext-focus-border-color: #2563eb !important;
+  --p-inputtext-focus-ring-color: #2563eb33 !important;
+  --p-checkbox-checked-background: #2563eb !important;
+  --p-checkbox-checked-hover-background: #1d4ed8 !important;
+  --p-select-focus-border-color: #2563eb !important;
+  --p-datepicker-date-selected-background: #2563eb !important;
+  --p-datatable-sort-icon-color: #2563eb !important;
+  /* Outlined button (close button in drawer) */
+  --p-button-outlined-primary-color: #2563eb !important;
+  --p-button-outlined-primary-border-color: #2563eb !important;
+  --p-button-outlined-primary-hover-background: #eff6ff !important;
+  --p-button-outlined-primary-hover-border-color: #1d4ed8 !important;
+  --p-button-outlined-primary-hover-color: #1d4ed8 !important;
+  --p-button-outlined-primary-active-background: #dbeafe !important;
+  --p-button-outlined-primary-active-border-color: #1d4ed8 !important;
+  --p-button-outlined-primary-active-color: #1d4ed8 !important;
+}
